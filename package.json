@@ -16,5 +16,8 @@
     "@types/node": "^26.6.10",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "commander": "^15.1.0"
   }
 }

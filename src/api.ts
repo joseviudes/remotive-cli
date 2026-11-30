@@ -1,11 +1,11 @@
-import { JobResponse } from "./types";
-
+import type { JobResponse } from "./types.js";
 
 const BASE_URL = "https://remotive.com/api/remote-jobs";
 
 type FetchJobOptions = {
     search?: string;
-    limit?: number;
+    category?: string;
+    company?: string;
 }
 
 export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobResponse> {
@@ -16,6 +16,14 @@ export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobRespo
         url.searchParams.set("search", options.search);
     }
 
+    if (options.category) {
+        url.searchParams.set("category", options.category);
+    }
+
+    if (options.company) {
+        url.searchParams.set("company_name", options.company);
+    }
+
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -23,12 +31,6 @@ export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobRespo
     }
 
     const data = (await response.json()) as JobResponse;
-
-    // La API de Remotive ignora el parámetro "limit", así que se aplica aquí.
-    if (options.limit) {
-        data.jobs = data.jobs.slice(0, options.limit);
-        data["job-count"] = data.jobs.length;
-    }
 
     return data;
 }
