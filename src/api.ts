@@ -1,11 +1,11 @@
-import { JobResponse } from "./types";
-
+import type { JobResponse } from "./types.js";
 
 const BASE_URL = "https://remotive.com/api/remote-jobs";
 
 type FetchJobOptions = {
     search?: string;
-    limit?: number;
+    category?: string;
+    company?: string;
 }
 
 export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobResponse> {
@@ -16,8 +16,12 @@ export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobRespo
         url.searchParams.set("search", options.search);
     }
 
-    if (options.limit) {
-        url.searchParams.set("limit", options.limit.toString());
+    if (options.category) {
+        url.searchParams.set("category", options.category);
+    }
+
+    if (options.company) {
+        url.searchParams.set("company_name", options.company);
     }
 
     const response = await fetch(url);
@@ -26,5 +30,7 @@ export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobRespo
         throw new Error(`Remotive responded ${response.status} ${response.statusText}`);
     }
 
-    return response.json() as Promise<JobResponse>;
+    const data = (await response.json()) as JobResponse;
+
+    return data;
 }

@@ -1,18 +1,68 @@
-import { fetchJobs } from "./api";
+import { Command } from "commander";
+import { fetchJobs } from "./api.js";
+import { filterJobs } from "./filter.js";
+import { formatJobList } from "./format.js";
+
+
 
 
 async function main() {
-    const data = await fetchJobs({ search: "node.js", limit: 10 });
 
-    console.log(`Ofertas devueltas: ${data["job-count"]}`);
+    type SearchOptions = {
+        category?: string;
+        company?: string;
+        limit: string;
+    };
 
-    for (const job of data.jobs) {
-        console.log(`- ${job.title} (${job.company_name})`);
-    }
+    const program = new Command();
+
+    program
+        .name("remotive")
+        .description("Search for remote jobs offers using the public Remotive API")
+        .version("1.0.0");
+
+    program
+        .command("search")
+        .description("search for offers using a key word, a category or a company name")
+        .argument("[term]", "text to search for in the job offers")
+        .option("-c, --category <category>", "category, for example: software-developer")
+        .option("--company <name>", "name (or a part of it) of the company")
+        .option("-l, --limit <number>", "max number of offers to show", "5")
+        .action(async (term: string | undefined, options: SearchOptions) => {
+            const limit = Number.parseInt(options.limit, 10);
+
+            if (!Number.isInteger(limit) || limit < 1) {
+                console.error("Error: --limit must be a number greater than 0.");
+                process.exitCode = 1;
+                return;
+            }
+
+            const data = await fetchJobs({
+                search: term,
+                category: options.category,
+                company: options.company,
+            });
+
+            console.error(`(la API devolvió ${data.jobs.length} ofertas)`);
+
+            const jobs = filterJobs(data.jobs, {
+                term,
+                category: options.category,
+                company: options.company,
+                limit,
+            });
+
+            console.log(formatJobList(jobs));
+        });
+
+    await program.parseAsync();
+
 }
 
 main().catch((err) => {
-    console.error(err);
+    console.error(err instanceof Error ? err.message : err);
     process.exit(1);
 });
+
+
 
