@@ -4,14 +4,13 @@ import { filterJobs } from "./filter.js";
 import { formatJobList } from "./format.js";
 
 
-
-
 async function main() {
 
     type SearchOptions = {
         category?: string;
         company?: string;
         limit: string;
+        verbose?: boolean;
     };
 
     const program = new Command();
@@ -28,6 +27,7 @@ async function main() {
         .option("-c, --category <category>", "category, for example: software-developer")
         .option("--company <name>", "name (or a part of it) of the company")
         .option("-l, --limit <number>", "max number of offers to show", "5")
+        .option("--verbose", "show extra details (e.g. how many offers the API returned)")
         .action(async (term: string | undefined, options: SearchOptions) => {
             const limit = Number.parseInt(options.limit, 10);
 
@@ -43,7 +43,9 @@ async function main() {
                 company: options.company,
             });
 
-            console.error(`(la API devolvió ${data.jobs.length} ofertas)`);
+            if (options.verbose) {
+                console.error(`(the API returned ${data.jobs.length} offers)`);
+            }
 
             const jobs = filterJobs(data.jobs, {
                 term,

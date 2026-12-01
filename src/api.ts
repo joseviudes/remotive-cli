@@ -1,4 +1,4 @@
-import type { JobResponse } from "./types.js";
+import { isJobResponse, type JobResponse } from "./types.js";
 
 const BASE_URL = "https://remotive.com/api/remote-jobs";
 
@@ -39,10 +39,26 @@ export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobRespo
     }
 
     if (!response.ok) {
-        throw new Error(`Remotive responded ${response.status} ${response.statusText}`);
+        if (response.status === 429) {
+            throw new Error(
+                "Remotive rate limit reached (max. 2 requests per minute). Wait a minute and try again.",
+            );
+        }
+
+        throw new Error(`Remotive responded with an error: ${response.status} ${response.statusText}`);
     }
 
-    const data = (await response.json()) as JobResponse;
+    let data: unknown;
+
+    try {
+        data = await response.json();
+    } catch (error) {
+        throw new Error("Remotive returned a response that is not valid JSON.", { cause: error });
+    }
+
+    if (!isJobResponse(data)) {
+        throw new Error("Remotive returned data in an unexpected format.");
+    }
 
     return data;
 }
