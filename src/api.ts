@@ -24,7 +24,19 @@ export async function fetchJobs(options: FetchJobOptions = {}): Promise<JobRespo
         url.searchParams.set("company_name", options.company);
     }
 
-    const response = await fetch(url);
+    let response: Response;
+
+    try {
+        response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    } catch (error) {
+        if (error instanceof Error && error.name === "TimeoutError") {
+            throw new Error("Remotive took more than 10 seconds to respond. Try again in a moment.");
+        }
+
+        throw new Error("Could not connect to Remotive. Check your internet connection.", {
+            cause: error,
+        });
+    }
 
     if (!response.ok) {
         throw new Error(`Remotive responded ${response.status} ${response.statusText}`);
