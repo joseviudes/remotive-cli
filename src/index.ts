@@ -1,8 +1,15 @@
+#!/usr/bin/env node
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Command } from "commander";
 import { fetchJobs } from "./api.js";
 import { filterJobs } from "./filter.js";
 import { formatJobList } from "./format.js";
 
+// dist/index.js -> ../package.json (also works with tsx from src/)
+const { version } = JSON.parse(
+    readFileSync(join(__dirname, "..", "package.json"), "utf8"),
+) as { version: string };
 
 async function main() {
 
@@ -18,7 +25,7 @@ async function main() {
     program
         .name("remotive")
         .description("Search for remote jobs offers using the public Remotive API")
-        .version("1.0.0");
+        .version(version);
 
     program
         .command("search")
@@ -65,6 +72,3 @@ main().catch((err) => {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);
 });
-
-
-

@@ -1,16 +1,40 @@
 {
   "name": "remotive-cli",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Search remote jobs from your terminal using the public Remotive API",
+  "main": "dist/index.js",
+  "bin": {
+    "remotive": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",
+    "prepublishOnly": "npm run build",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "remote",
+    "jobs",
+    "remotive",
+    "cli",
+    "job-search"
+  ],
+  "author": "José Viudes",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joseviudes/remotive-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/joseviudes/remotive-cli/issues"
+  },
+  "homepage": "https://github.com/joseviudes/remotive-cli#readme",
   "type": "commonjs",
   "devDependencies": {
     "@types/node": "^26.6.10",
