@@ -7,7 +7,7 @@ export type JobFilters = {
     limit: number;
 };
 
-// El slug de la categoría vive en la URL de la oferta:
+// The category slug lives in the listing URL:
 // https://remotive.com/remote-jobs/software-development/algo-123 -> "software-development"
 function getCategorySlug(job: Job): string {
     try {
@@ -39,6 +39,6 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
         return true;
     });
 
-    // Recortamos DESPUÉS de filtrar, si no, podríamos quedarnos con 0 resultados.
+    // Trim AFTER filtering, otherwise we could end up with 0 results.
     return filtered.slice(0, filters.limit);
 }
